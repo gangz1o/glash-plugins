@@ -22,8 +22,11 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate all plugins
-        run: node scripts/build-registry.mjs --check
+      - name: Validate all plugins & manifests
+        run: npm run check
+
+      - name: Run local sandbox tests for all plugins
+        run: npm run test:plugin -- --all
 
       - name: Rebuild registry.json on main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
