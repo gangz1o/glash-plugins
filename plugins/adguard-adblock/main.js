@@ -1,3 +1,5 @@
+/// <reference path="../../types/glash-plugin.d.ts" />
+
 const RULE_URLS = {
   adguardDns: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/adguard.mrs',
   awavenue: 'https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.yaml',
@@ -26,6 +28,7 @@ function onCompile(config, ctx) {
   var action = String(s.rejectAction || 'REJECT') === 'REJECT-DROP' ? 'REJECT-DROP' : 'REJECT';
   var mirror = String(s.githubMirror || '').trim();
   var blockPrivacy = Boolean(s.blockPrivacy) || level === 'strict';
+  var dnsBlock = s.dnsBlock !== false;
 
   var providers = [
     {
@@ -91,20 +94,28 @@ function onCompile(config, ctx) {
     });
   }
 
+  var whitelist = [];
+  var rawWl = Array.isArray(s.whitelistDomains) ? s.whitelistDomains : [];
+  for (var w = 0; w < rawWl.length; w++) {
+    var dom = cleanDomain(rawWl[w]);
+    if (dom) whitelist.push(dom);
+  }
+
+  var blacklist = [];
+  var rawBl = Array.isArray(s.blacklistDomains) ? s.blacklistDomains : [];
+  for (var b = 0; b < rawBl.length; b++) {
+    var bdom = cleanDomain(rawBl[b]);
+    if (bdom) blacklist.push(bdom);
+  }
+
   var rules = [];
   var whiteTarget = String(s.whitelistTarget || 'DIRECT').trim() || 'DIRECT';
-  var wl = Array.isArray(s.whitelistDomains) ? s.whitelistDomains : [];
-  for (var w = 0; w < wl.length; w++) {
-    var dom = cleanDomain(wl[w]);
-    if (dom) rules.push('DOMAIN-SUFFIX,' + dom + ',' + whiteTarget);
+  for (var wi = 0; wi < whitelist.length; wi++) {
+    rules.push('DOMAIN-SUFFIX,' + whitelist[wi] + ',' + whiteTarget);
   }
-
-  var bl = Array.isArray(s.blacklistDomains) ? s.blacklistDomains : [];
-  for (var b = 0; b < bl.length; b++) {
-    var bdom = cleanDomain(bl[b]);
-    if (bdom) rules.push('DOMAIN-SUFFIX,' + bdom + ',' + action);
+  for (var bi = 0; bi < blacklist.length; bi++) {
+    rules.push('DOMAIN-SUFFIX,' + blacklist[bi] + ',' + action);
   }
-
   for (var r = 0; r < providers.length; r++) {
     rules.push('RULE-SET,' + providers[r].name + ',' + action);
   }
@@ -116,16 +127,59 @@ function onCompile(config, ctx) {
     if (!config.dns || typeof config.dns !== 'object') {
       config.dns = { enable: true };
     }
-    var ns = Array.isArray(config.dns.nameserver) ? config.dns.nameserver : [];
-    if (ns.indexOf(aghDns) === -1) {
-      config.dns.nameserver = [aghDns].concat(ns);
+    var nsList = Array.isArray(config.dns.nameserver) ? config.dns.nameserver : [];
+    if (nsList.indexOf(aghDns) === -1) {
+      config.dns.nameserver = [aghDns].concat(nsList);
     }
     ctx.log('已将 AdGuard Home DNS (' + aghDns + ') 注入至 dns.nameserver 首位');
   }
 
+  // Safe DNS-layer 0ms ad blocking (rcode://success):
+  // 1) Never force-enable DNS if the config does not already have an active Mihomo DNS with valid upstream nameservers.
+  // 2) Only attach domain-behavior rule-sets (Mihomo rejects classical rule-sets in nameserver-policy).
+  // 3) Explicitly bind user whitelist domains to real upstream nameservers so whitelisted sites always resolve.
+  var dnsInjected = 0;
+  if (dnsBlock) {
+    var hasActiveDns =
+      config.dns &&
+      typeof config.dns === 'object' &&
+      config.dns.enable === true &&
+      Array.isArray(config.dns.nameserver) &&
+      config.dns.nameserver.length > 0;
+
+    if (!hasActiveDns) {
+      ctx.log('当前配置未启用 Mihomo DNS，已自动保持仅规则层 ' + action + ' 拦截（确保不影响正常上网）');
+    } else {
+      if (!config.dns['nameserver-policy'] || typeof config.dns['nameserver-policy'] !== 'object') {
+        config.dns['nameserver-policy'] = {};
+      }
+      var policy = config.dns['nameserver-policy'];
+      var normalUpstreams = config.dns.nameserver.slice(0, 3);
+
+      for (var dp = 0; dp < providers.length; dp++) {
+        if (providers[dp].behavior !== 'domain') continue;
+        var rsKey = 'rule-set:' + providers[dp].name;
+        if (!Object.hasOwn(policy, rsKey)) {
+          policy[rsKey] = 'rcode://success';
+          dnsInjected++;
+        }
+      }
+      for (var dj = 0; dj < blacklist.length; dj++) {
+        var blkKey = '+.' + blacklist[dj];
+        if (!Object.hasOwn(policy, blkKey)) {
+          policy[blkKey] = 'rcode://success';
+        }
+      }
+      for (var dw = 0; dw < whitelist.length; dw++) {
+        policy['+.' + whitelist[dw]] = normalUpstreams;
+      }
+    }
+  }
+
   ctx.log(
     '[' + (ctx.profileName || 'profile') + '] 已启用 AdGuard 去广告 (' + level + '/' + action + ')：挂载 ' +
-      providers.length + ' 组规则集，注入 ' + rules.length + ' 条优先规则'
+      providers.length + ' 组规则集，注入 ' + rules.length + ' 条优先规则' +
+      (dnsInjected > 0 ? ' + ' + dnsInjected + ' 组 DNS 0ms 拦截' : '')
   );
   return config;
 }
