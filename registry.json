@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repoName": "Glash 官方插件仓",
   "description": "Glash 官方精选与社区共创插件仓库，自动经 CI 校验与 SHA256 哈希签名",
-  "updatedAt": "2026-12-30T14:56:26.540Z",
+  "updatedAt": "2026-12-30T14:56:42.810Z",
   "plugins": [
     {
       "$schema": "../../schemas/plugin.schema.json",
@@ -124,7 +124,7 @@
       "readmePath": "plugins/adguard-adblock/README.md",
       "iconPath": "plugins/adguard-adblock/icon.svg",
       "sha256": "5519457496fb41ec17cf5ca09e763dcfd076de5c77261b373d16d2fb124b9dbf",
-      "updatedAt": "2026-12-30T14:56:26.217Z"
+      "updatedAt": "2026-12-30T14:56:41.719Z"
     },
     {
       "id": "ai-chain-proxy",
@@ -184,7 +184,7 @@
       "readmePath": "plugins/ai-chain-proxy/README.md",
       "iconPath": "plugins/ai-chain-proxy/icon.svg",
       "sha256": "002f1c688f7b8277e844cfe94432e97a14383c539e59e8ba0e9ab7dd8af703e6",
-      "updatedAt": "2026-12-30T14:56:26.225Z"
+      "updatedAt": "2026-12-30T14:56:41.719Z"
     },
     {
       "id": "media-unlock-check",
@@ -280,7 +280,7 @@
       "readmePath": "plugins/media-unlock-check/README.md",
       "iconPath": "plugins/media-unlock-check/icon.svg",
       "sha256": "5bd5afa757e809acad25f831370e5826c03849015e3d699170f6006569f7db94",
-      "updatedAt": "2026-12-30T14:56:26.233Z"
+      "updatedAt": "2026-12-30T14:56:41.719Z"
     },
     {
       "id": "node-cleaner",
@@ -340,7 +340,7 @@
       "readmePath": "plugins/node-cleaner/README.md",
       "iconPath": "plugins/node-cleaner/icon.svg",
       "sha256": "c741cb47f2ceaf3e14bf66bb010655507528196df9007359730feefa6b689ccf",
-      "updatedAt": "2026-12-30T14:56:12.150Z"
+      "updatedAt": "2026-12-30T14:56:41.720Z"
     },
     {
       "id": "notify-dingtalk",
@@ -392,7 +392,7 @@
       "readmePath": "plugins/notify-dingtalk/README.md",
       "iconPath": "plugins/notify-dingtalk/icon.svg",
       "sha256": "a629d0a273ff22d10700e5c08d947f6c79f26990bd183a98e674c734da582bb2",
-      "updatedAt": "2026-12-30T14:56:12.151Z"
+      "updatedAt": "2026-12-30T14:56:41.720Z"
     },
     {
       "id": "region-auto-routing",
@@ -457,7 +457,7 @@
       "readmePath": "plugins/region-auto-routing/README.md",
       "iconPath": "plugins/region-auto-routing/icon.svg",
       "sha256": "879f8a1666c09da7d7268e74e28aba1c7fcc0b6bcf3c35a76f28d1db99095e4e",
-      "updatedAt": "2026-12-30T14:56:26.240Z"
+      "updatedAt": "2026-12-30T14:56:41.720Z"
     },
     {
       "id": "sub-expiry-digest",
@@ -523,7 +523,7 @@
       "readmePath": "plugins/sub-expiry-digest/README.md",
       "iconPath": "plugins/sub-expiry-digest/icon.svg",
       "sha256": "8322c8723357e80541b18da73e167af404ddd0924584fc7a3ec742d84ac0e9be",
-      "updatedAt": "2026-12-30T14:56:26.249Z"
+      "updatedAt": "2026-12-30T14:56:41.720Z"
     }
   ]
 }
